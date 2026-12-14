@@ -1,0 +1,47 @@
+
+name: Package Android SDK API 35
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify preinstalled Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+
+          test -d "$SDK/platforms/android-35"
+          test -d "$SDK/build-tools/35.0.0"
+          test -d "$SDK/platform-tools"
+
+          echo "SDK_ROOT=$SDK"
+          ls -ld "$SDK/platforms/android-35"
+          ls -ld "$SDK/build-tools/35.0.0"
+          ls -ld "$SDK/platform-tools"
+
+      - name: Create SDK archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          mkdir -p output
+
+          cd "$SDK"
+          tar -czf "$GITHUB_WORKSPACE/output/android-sdk-api35-linux.tar.gz" \
+            platforms/android-35 \
+            build-tools/35.0.0 \
+            platform-tools
+
+      - name: Upload SDK archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-sdk-api35-linux
+          path: output/android-sdk-api35-linux.tar.gz
+          retention-days: 3
