@@ -1,0 +1,30 @@
+
+name: Fetch Official Android SDK Tools
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official Android command-line tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip"
+          FILE="commandlinetools-linux-15859902_latest.zip"
+          EXPECTED="4e4c464f145a7512b57d088ac6c278c03c9eea610886b35a5e0804e74eedf583"
+
+          curl -fL --retry 3 --retry-delay 5 "$URL" -o "$FILE"
+          echo "$EXPECTED  $FILE" | sha256sum --check
+
+      - name: Upload verified SDK tools
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-command-line-tools
+          path: commandlinetools-linux-15859902_latest.zip
+          retention-days: 3
